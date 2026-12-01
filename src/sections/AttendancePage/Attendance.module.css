@@ -440,3 +440,16 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Campus Location + Export grouped on the right of the title row */
+.headingActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.headingActions .exportBtn {
+  margin-left: 0;
+  border: 1px solid transparent;
+}

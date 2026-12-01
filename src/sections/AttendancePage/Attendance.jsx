@@ -350,11 +350,18 @@ const Attandance = () => {
       <div className={styles.attendancetop}>
         <div className={`${styles.attendanceleft} ${styles.headingRow}`}>
           <p>Attendance</p>
-          {canEditCampus && (
-            <button className={styles.campusBtn} onClick={() => setCampusOpen(true)}>
-              <FiMapPin /> Campus Location
-            </button>
-          )}
+          <div className={styles.headingActions}>
+            {canEditCampus && (
+              <button className={styles.campusBtn} onClick={() => setCampusOpen(true)}>
+                <FiMapPin /> Campus Location
+              </button>
+            )}
+            {canView && (
+              <button className={styles.exportBtn} onClick={getExcel}>
+                Export <MdOutlineFileDownload />
+              </button>
+            )}
+          </div>
         </div>
         <div className={styles.attendanceright}>
           <div className={styles.attendancerightdiv}>
@@ -566,11 +573,6 @@ const Attandance = () => {
                 </button>
               )}
             </div>
-            {canView && (
-              <button className={styles.exportBtn} onClick={getExcel}>
-                Export <MdOutlineFileDownload />
-              </button>
-            )}
           </div>
         </div>
       </div>
