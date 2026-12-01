@@ -25,6 +25,7 @@ import AlumniImages from './sections/subAdmin/aluminiImage/AlunimiImage';
 import StudentWork from "./sections/subAdmin/studentWork/StudentWork";
 import AddEvent from "./sections/subAdmin/addEvent/AddEvent";
 import LittleStepsEnquiry from "./sections/Enquiry/littleSteps/LittleEnquiry"
+import AviationEnquiry from "./sections/Enquiry/AloAviation/AviationEnquiry";
 import Complaint from './sections/Complaint/Complaint';
 import Harassement from './sections/Harassment/Harassement';
 import TaskManagement from './sections/Task/TaskManagement';
@@ -339,6 +340,9 @@ function App() {
 
             {/* ✅ ALO School */}
             <Route path="aloschool" element={<Enquiry />} />
+
+            {/* ✅ Alo Aviation */}
+            <Route path="aviation" element={<AviationEnquiry />} />
 
             {/* ✅ ALO LittleSteps */}
             <Route path="littlesteps" element={<LittleStepsEnquiry />} />

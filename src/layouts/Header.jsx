@@ -92,11 +92,17 @@ const SIDEBAR_GROUPS = [
   },
   {
     label: "Enquiry & Complaints",
-    parentRoutes: ["/enquiry", "/complaint", "/harassment"],
+    parentRoutes: [
+      "/enquiry",
+      "/enquiry/aviation",
+      "/complaint",
+      "/harassment",
+    ],
     children: [
       { label: "Complaint", route: "/complaint" },
       { label: "Harassment", route: "/harassment" },
       { label: "ALO School Enquiry", route: "/enquiry/aloschool" },
+      { label: "Alo Aviation Enquiry", route: "/enquiry/aviation" },
       { label: "ALO LittleSteps Enquiry", route: "/enquiry/littlesteps" },
     ],
   },
@@ -160,6 +166,7 @@ const getSidebarIcon = (route, isActive) => {
     case "/harassment":
     case "/enquiry":
     case "/enquiry/aloschool":
+    case "/enquiry/aviation":
     case "/enquiry/littlesteps":
       return isActive ? <FaExclamationCircle /> : <FaRegCommentDots />;
 
@@ -306,7 +313,7 @@ const firstAllowedRoute = assignedRoutes[0]?.route || "/login";
 
   const [isStudentOpen, setIsStudentOpen] = useState(isStudentRoute);
 
-  // complaint, harassment and both enquiry pages share one dropdown
+  // Complaint, harassment and enquiry pages share one dropdown
   const isGrievanceRoute =
     location.pathname.startsWith("/complaint") ||
     location.pathname.startsWith("/harassment") ||
@@ -546,6 +553,7 @@ const handleLogout = () => {
   const handleComplaintClick = () => navigate('/complaint');
   const handleHarassmentClick = () => navigate('/harassment');
   const handleEnquiryAloSchoolClick = () => navigate('/enquiry/aloschool');
+  const handleEnquiryAviationClick = () => navigate('/enquiry/aviation');
   const handleEnquiryLittleStepsClick = () => navigate('/enquiry/littlesteps');
 
 
@@ -942,6 +950,17 @@ const handleLogout = () => {
                                 {categoryCounts["enquiry-aloschool"]}
                               </span>
                             )}
+                          </button>
+
+                          <button
+                            className={`${styles.settings_button} text-sm ${
+                              location.pathname === "/enquiry/aviation"
+                                ? styles.navactive
+                                : ""
+                            }`}
+                            onClick={handleEnquiryAviationClick}
+                          >
+                            Alo Aviation Enquiry
                           </button>
 
                           <button
@@ -1359,9 +1378,10 @@ const handleLogout = () => {
                                   // Enquiry & Complaints
                                   // Enquiry & Complaints
                                   if (group.label === "Enquiry & Complaints") {
-                                    // /enquiry parent permission shows both enquiry pages
+                                    // /enquiry parent permission shows the enquiry pages
                                     if (
                                       route === "/enquiry/aloschool" ||
+                                      route === "/enquiry/aviation" ||
                                       route === "/enquiry/littlesteps"
                                     ) {
                                       return (
