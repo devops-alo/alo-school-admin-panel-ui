@@ -27,6 +27,7 @@ import { IoClose } from "react-icons/io5";
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { MdOutlineFileDownload } from "react-icons/md";
+import { FiUsers, FiUserCheck, FiUserX } from "react-icons/fi";
 import { hasActionAccess } from "../utils/permissions";
 
 const theme = createTheme({
@@ -338,7 +339,12 @@ const Studentlist = () => {
       <div>
         <div className={styles.container}>
           <div className={styles.pageHeader}>
-            <h4 className={styles.heading}>Student Management</h4>
+            <div>
+              <h4 className={styles.heading}>Student Management</h4>
+              <p className={styles.pageSubtitle}>
+                Manage student profiles, enrolment and status
+              </p>
+            </div>
             <div className={styles.headerActions}>
               {canAdd && (
                 <button
@@ -564,25 +570,40 @@ const Studentlist = () => {
             <div
               className={`${styles.statCard} ${activestatus === "" ? styles.statSelectedTotal : ""}`}
             >
-              <p>Total Students</p>
-              {/* Active + inactive always adds up to the total matching every
-                  other filter, since status only ever has those two values -
-                  see the enum on userModel.status. */}
-              <p>{activeCount + inactiveCount}</p>
+              <span className={`${styles.statIcon} ${styles.statIconTotal}`}>
+                <FiUsers />
+              </span>
+              <div className={styles.statText}>
+                <p>Total Students</p>
+                {/* Active + inactive always adds up to the total matching every
+                    other filter, since status only ever has those two values -
+                    see the enum on userModel.status. */}
+                <p>{activeCount + inactiveCount}</p>
+              </div>
               {renderStatViewBtn("", styles.statViewBtnTotal)}
             </div>
             <div
               className={`${styles.statCard} ${styles.statGreen} ${activestatus === "active" ? styles.statSelectedGreen : ""}`}
             >
-              <p>Active Students</p>
-              <p>{activeCount}</p>
+              <span className={`${styles.statIcon} ${styles.statIconGreen}`}>
+                <FiUserCheck />
+              </span>
+              <div className={styles.statText}>
+                <p>Active Students</p>
+                <p>{activeCount}</p>
+              </div>
               {renderStatViewBtn("active", styles.statViewBtnGreen)}
             </div>
             <div
               className={`${styles.statCard} ${styles.statRed} ${activestatus === "inactive" ? styles.statSelectedRed : ""}`}
             >
-              <p>Inactive Students</p>
-              <p>{inactiveCount}</p>
+              <span className={`${styles.statIcon} ${styles.statIconRed}`}>
+                <FiUserX />
+              </span>
+              <div className={styles.statText}>
+                <p>Inactive Students</p>
+                <p>{inactiveCount}</p>
+              </div>
               {renderStatViewBtn("inactive", styles.statViewBtnRed)}
             </div>
           </div>
@@ -592,14 +613,12 @@ const Studentlist = () => {
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th>Profile Info</th>
+                    <th>Student</th>
                     <th>Course</th>
                     <th>Batch</th>
                     <th>Active</th>
                     <th>Status</th>
-                    <th className="text-center" colSpan={2}>
-                      Action
-                    </th>
+                    <th className={styles.thAction}>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -617,33 +636,25 @@ const Studentlist = () => {
                       <tr key={user._id}>
                         <td>
                           <div className={styles.profileInfo}>
-                            <img
-                              src={user.profileURL || profile}
-                              alt="Profile"
-                              className={styles.avatar}
-                              onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src = profile;
-                              }}
-                            />
-                            <div>
-                              <p
-                                className={styles.cellPrimary}
-                                style={{ margin: 0 }}
-                              >
-                                {user.name}
-                              </p>
-                              <p className={styles.profileMeta}>
-                                {user.studentId}
-                              </p>
-                              <p className={styles.profileMeta}>
-                                {user.mobileNo}
-                              </p>
-                            </div>
+                            <p
+                              className={styles.cellPrimary}
+                              style={{ margin: 0 }}
+                            >
+                              {user.name}
+                            </p>
+                            <p className={styles.profileMeta}>
+                              {[user.studentId, user.mobileNo]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </p>
                           </div>
                         </td>
-                        <td>{user?.courseDetails?.courseName}</td>
-                        <td>{user?.batchDetails?.batchName || "-"}</td>
+                        <td className={styles.courseCell}>
+                          {user?.courseDetails?.courseName || "-"}
+                        </td>
+                        <td className={styles.nowrap}>
+                          {user?.batchDetails?.batchName || "-"}
+                        </td>
                         <td>
                           <span
                             className={`${styles.pill} ${user.status === "active" ? styles.pillActive : styles.pillInactive}`}
@@ -666,7 +677,7 @@ const Studentlist = () => {
                             {user.inStatus || "-"}
                           </span>
                         </td>
-                        <td>
+                        <td className={styles.tdAction}>
                           <button
                             className={styles.viewBtn}
                             onClick={() =>

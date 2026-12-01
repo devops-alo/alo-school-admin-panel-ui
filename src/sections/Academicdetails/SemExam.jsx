@@ -10,6 +10,8 @@ import {
 } from "../../api/Serviceapi";
 import { IoClose } from "react-icons/io5";
 import { MdOutlineFileDownload } from "react-icons/md";
+import { BiSearchAlt } from "react-icons/bi";
+import { FaEye } from "react-icons/fa";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Loader from "../../component/loader/Loader";
@@ -330,14 +332,38 @@ const Sem = () => {
       console.log("Error downloading Excel:", err);
     }
   };
+  // "sem1" -> "Semester 1", "Term1" -> "Term 1"
+  const formatExam = (value) => {
+    if (!value) return "-";
+    const m = String(value).match(/^(sem|semester|term)\s*(\d+)$/i);
+    if (!m) return String(value).charAt(0).toUpperCase() + String(value).slice(1);
+    return `${m[1].toLowerCase() === "term" ? "Term" : "Semester"} ${m[2]}`;
+  };
+
   if (!canView) {
     return <div>You don't have permission to view semester details.</div>;
   }
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${styles.semPage}`}>
       <ToastContainer />
       <div className={styles.headerBar}>
-        <h3>Semester Details</h3>
+        <div className={styles.titleRow}>
+          <div>
+            <h3>Semester Details</h3>
+            <p className={styles.pageSubtitle}>
+              Term and semester results for every student
+              {totaluser > 0 && (
+                <span className={styles.countBadge}>{totaluser}</span>
+              )}
+            </p>
+          </div>
+          {canExport && (
+            <button className={styles.exportBtn} onClick={getExcel}>
+              <MdOutlineFileDownload />
+              Export
+            </button>
+          )}
+        </div>
 
         <div className={styles.filters}>
           <select value={batchId} onChange={(e) => setBatchId(e.target.value)}>
@@ -370,11 +396,6 @@ const Sem = () => {
             }}
           >
             <option value="">All Semesters</option>
-            {/* {semesterOptions.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))} */}
             <option value="sem1">Semester 1</option>
             <option value="sem2">Semester 2</option>
           </select>
@@ -386,11 +407,6 @@ const Sem = () => {
             }}
           >
             <option value="">All Terms</option>
-            {/* {semesterOptions.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))} */}
             <option value="Term1">Term 1</option>
             <option value="Term2">Term 2</option>
             <option value="Semester">Semester</option>
@@ -408,30 +424,30 @@ const Sem = () => {
             <option value="all">All Students</option>
           </select>
 
-          <input
-            className={styles.search}
-            placeholder="Search by name or ID..."
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              fetchUsers(e.target.value, courseId, batchId);
-              setoffset(1);
-            }}
-          />
+          <div className={styles.searchWrap}>
+            <BiSearchAlt className={styles.searchIcon} />
+            <input
+              className={styles.search}
+              placeholder="Search by name or ID..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                fetchUsers(e.target.value, courseId, batchId);
+                setoffset(1);
+              }}
+            />
+          </div>
 
           {(courseId?.toString().trim() ||
             batchId?.toString().trim() ||
             semester?.toString().trim() ||
             academic?.toString().trim()) && (
-            <button className={styles.clear} onClick={handlefilterSearch}>
+            <button
+              className={styles.clear}
+              onClick={handlefilterSearch}
+              title="Clear filters"
+            >
               <IoClose />
-            </button>
-          )}
-
-          {canExport && (
-            <button className={styles.exportBtn} onClick={getExcel}>
-              Export
-              <MdOutlineFileDownload />
             </button>
           )}
         </div>
@@ -442,52 +458,93 @@ const Sem = () => {
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Student ID</th>
-                <th>Semester</th>
-                <th>Academic</th>
-                <th>Course</th>
-                <th>Batch</th>
-                <th>Total</th>
+                <th>Student</th>
+                <th>Exam</th>
+                <th>Course &amp; Batch</th>
+                <th className={styles.thRight}>Total</th>
                 <th>Percentage</th>
-                <th>Action</th>
+                <th className={styles.thRight}>Action</th>
               </tr>
             </thead>
 
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="9" className={styles.noData}>
+                  <td colSpan="6" className={styles.noData}>
                     <Loader />
                   </td>
                 </tr>
               ) : totalpages > 0 ? (
-                performance.map((row) => (
-                  <tr key={row.id}>
-                    <td>{row.userDetails.name}</td>
-                    <td>{row.userDetails.studentId}</td>
-                    <td>{row.exam}</td>
-                    <td>{row.Academic}</td>
-                    <td>{row.courseDetails.courseName}</td>
-                    <td>{row.batchDetails[0]?.batchName}</td>
-                    <td>{row.total}</td>
-                    <td>{row.average}%</td>
-                    <td>
-                      <button
-                        className={styles.viewBtn}
-                        onClick={() => {
-                          setViewRecord(row);
-                          setViewModal(true);
-                        }}
-                      >
-                        View
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                performance.map((row) => {
+                  const pct = Number(row.average) || 0;
+                  const tone =
+                    pct >= 75 ? "high" : pct >= 50 ? "mid" : "low";
+                  return (
+                    <tr key={row.id || row._id}>
+                      <td>
+                        <div className={styles.stackCell}>
+                          <span className={styles.cellPrimary}>
+                            {row.userDetails?.name || "-"}
+                          </span>
+                          <span className={styles.cellSecondary}>
+                            {row.userDetails?.studentId || "-"}
+                          </span>
+                        </div>
+                      </td>
+                      <td>
+                        <div className={styles.examChips}>
+                          <span className={styles.examChip}>
+                            {formatExam(row.exam)}
+                          </span>
+                          {row.Academic && (
+                            <span className={styles.academicChip}>
+                              {formatExam(row.Academic)}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td>
+                        <div className={styles.stackCell}>
+                          <span className={styles.cellPrimaryNormal}>
+                            {row.courseDetails?.courseName || "-"}
+                          </span>
+                          <span className={styles.cellSecondary}>
+                            {row.batchDetails?.[0]?.batchName || "-"}
+                          </span>
+                        </div>
+                      </td>
+                      <td className={`${styles.tdRight} ${styles.totalCell}`}>
+                        {row.total ?? "-"}
+                      </td>
+                      <td>
+                        <div className={styles.pctCell} data-tone={tone}>
+                          <span className={styles.pctValue}>{pct}%</span>
+                          <span className={styles.pctBar}>
+                            <span
+                              className={styles.pctFill}
+                              style={{ width: `${Math.min(pct, 100)}%` }}
+                            />
+                          </span>
+                        </div>
+                      </td>
+                      <td className={styles.tdRight}>
+                        <button
+                          className={styles.viewBtn}
+                          onClick={() => {
+                            setViewRecord(row);
+                            setViewModal(true);
+                          }}
+                        >
+                          <FaEye />
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
               ) : (
                 <tr>
-                  <td colSpan="9" className={styles.noData}>
+                  <td colSpan="6" className={styles.noData}>
                     <div className={styles.emptyState}>
                       <MenuBookOutlinedIcon sx={{ fontSize: 28 }} />
                       <p style={{ margin: 0 }}>No Data Found</p>

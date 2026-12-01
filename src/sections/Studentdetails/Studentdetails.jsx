@@ -51,6 +51,25 @@ const Studentdetails = () => {
   const { id } = useParams();
   const [user, setUser] = useState([]);
   const [profileImgError, setProfileImgError] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  // "2002-10-01T00:00:00Z" -> "01 Oct 2002"
+  const formatDisplayDate = (value) => {
+    if (!value) return "";
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  const formatINR = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
+
+  const sumBy = (arr, key) =>
+    (arr || []).reduce((sum, item) => sum + (Number(item?.[key]) || 0), 0);
+
   const [fileUrl, setFileUrl] = useState("");
   const [certificateUrl, setCertificateUrl] = useState("");
   const [totalcount, setTotalcount] = useState(null);
@@ -632,20 +651,20 @@ const Studentdetails = () => {
     <>
       <ToastContainer />
       <div className={styles.spacing}>
-        <div className="flex gap-[10px] items-center pb-[16px]">
-          <div>
-            <IoMdArrowRoundBack
-              style={{
-                cursor: "pointer",
-                fontSize: "20px",
-                marginTop: "2px",
-                color: "#123d84",
-              }}
-              onClick={() => window.history.back()}
-            />
-          </div>
+        <div className={styles.pageHeader}>
+          <button
+            type="button"
+            className={styles.backBtn}
+            aria-label="Go back"
+            onClick={() => window.history.back()}
+          >
+            <IoMdArrowRoundBack />
+          </button>
           <div>
             <h4 className={styles.pageHeading}>Student Details</h4>
+            <p className={styles.pageSubtitle}>
+              Profile, academics, attendance and fees
+            </p>
           </div>
         </div>
         {loading ? (
@@ -866,496 +885,463 @@ const Studentdetails = () => {
             </div>
           </div>
         ) : (
-          <div>
-            <div className="bg-white border border-[#eef0f5] px-[10px] py-[10px] rounded-[12px]">
-              <div className="flex justify-evenly items-center flex-col md:flex-row">
-                <div className="  m-auto rounded-[50%] overflow-hidden mx-2 border-[3px] border-[#ffff] border-solid">
-                  <div className="w-[100px] h-[100px]">
-                    {user?.profileURL && !profileImgError ? (
-                      <img
-                        src={user.profileURL}
-                        alt="profile"
-                        className="w-[100%] h-[100%] object-cover"
-                        onError={() => setProfileImgError(true)}
-                      />
-                    ) : (
-                      <div className="w-[100%] h-[100%] flex items-center justify-center bg-gradient-to-b from-[#144196] to-[#061530] text-white text-[40px] font-semibold">
-                        {user?.name?.charAt(0)?.toUpperCase() || "?"}
-                      </div>
+          <div className={styles.page}>
+            {/* ================= PROFILE ================= */}
+            <div className={`${styles.card} ${styles.profileCard}`}>
+              <div className={styles.profileTop}>
+                <div className={styles.avatarWrap}>
+                  {user?.profileURL && !profileImgError ? (
+                    <img
+                      src={user.profileURL}
+                      alt="profile"
+                      onError={() => setProfileImgError(true)}
+                    />
+                  ) : (
+                    <span>{user?.name?.charAt(0)?.toUpperCase() || "?"}</span>
+                  )}
+                </div>
+
+                <div className={styles.identity}>
+                  <div className={styles.nameRow}>
+                    <h2 className={styles.studentName}>
+                      {user?.name?.replace(/\b\w/g, (char) => char.toUpperCase())}
+                    </h2>
+                    <span
+                      className={`${styles.badge} ${status ? styles.badgeGreen : styles.badgeGrey}`}
+                    >
+                      {status ? "Active" : "Inactive"}
+                    </span>
+                  </div>
+                  <div className={styles.chips}>
+                    {user?.studentId && (
+                      <span className={styles.chip}>{user.studentId}</span>
+                    )}
+                    {user?.courseDetails?.courseName && (
+                      <span className={styles.chip}>
+                        <SchoolIcon sx={{ fontSize: 14 }} />
+                        {user.courseDetails.courseName}
+                      </span>
+                    )}
+                    {user?.batchDetails?.batchName && (
+                      <span className={styles.chip}>
+                        {user.batchDetails.batchName}
+                      </span>
                     )}
                   </div>
                 </div>
-                <div className="w-[85%]">
-                  <div className="flex justify-between items-center pb-[10px]">
-                    <h2 className="text-[22px] font-semibold text-[#123d84] text-center md:text-left">
-                      {user?.name?.replace(/\b\w/g, (char) =>
-                        char.toUpperCase(),
-                      )}
-                    </h2>
-                    <div className="flex items-center gap-3 pb-[10px] flex-wrap">
-                      {canEdit && (
-                        <button
-                          className={styles.absent}
-                          onClick={() => setAbsentModel(true)}
-                        >
-                          <EventBusyOutlinedIcon sx={{ fontSize: "15px" }} />
-                          Make Absent
-                        </button>
-                      )}
-                      {canAdd && (
-                        <button
-                          className={styles.addTermBtn}
-                          onClick={() => {
-                            setTimeout(fetchSubjects, 0);
-                            setEditMode(false);
-                            setAcademic("");
-                            setTermModal(true);
-                          }}
-                        >
-                          <AddOutlinedIcon sx={{ fontSize: "16px" }} />
-                          Add Term / Sem Detail
-                        </button>
-                      )}
-                      {canEdit && (
-                        <button
-                          onClick={() => setIsOpen(true)}
-                          className={styles.editBtn}
-                        >
-                          <EditOutlinedIcon sx={{ fontSize: "15px" }} />
-                          Edit
-                        </button>
-                      )}
-                      <div className={styles.statusPill}>
-                        <span
-                          className={
-                            status
-                              ? styles.statusPillLabelActive
-                              : styles.statusPillLabelInactive
-                          }
-                        >
-                          {status ? "Active" : "Inactive"}
-                        </span>
-                        <Switch
-                          value={status}
-                          onChange={onChange}
-                          size="small"
-                          loading={statusUpdating}
-                          disabled={!canEdit || statusUpdating}
-                        />
-                      </div>
-                    </div>
-                  </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-4 gap-x-3 text-[14px] pt-3 mt-1 border-t border-[#f0f1f5]">
-                    <div>
-                      <div className="text-[#6b7280] text-[12px]">ID</div>
-                      <p className="font-[500]">{user?.studentId}</p>
-                    </div>
-                    <div>
-                      <div className="text-[#6b7280] text-[12px]">
-                        Register Number
-                      </div>
-                      <p className="font-[500]">{user?.ID || "-"}</p>
-                    </div>
-                    <div>
-                      <div className="text-[#6b7280] text-[12px]">Phone</div>
-                      <p className="font-[500]">{user?.mobileNo}</p>
-                    </div>
-                    <div>
-                      <div className="text-[#6b7280] text-[12px]">E-Mail</div>
-                      <p
-                        title={user?.email}
-                        className="font-[500] truncate overflow-hidden whitespace-nowrap w-[90%]"
-                      >
-                        {user?.email}
-                      </p>
-                    </div>
-                    <div>
-                      <div className="text-[#6b7280] text-[12px]">Password</div>
-                      <p className="font-[500]">{user?.password}</p>
-                    </div>
-                    <div>
-                      <div className="text-[#6b7280] text-[12px]">Course</div>
-                      <p className="font-[500]">
-                        {user?.courseDetails?.courseName}
-                      </p>
-                    </div>
-                    <div>
-                      <div className="text-[#6b7280] text-[12px]">Batch</div>
-                      <p className="font-[500]">
-                        {user?.batchDetails?.batchName}
-                      </p>
-                    </div>
-                    <div>
-                      <div className="text-[#6b7280] text-[12px]">Blood</div>
-                      <p className="font-[500]">{user?.blood}</p>
-                    </div>
-                    <div>
-                      <div className="text-[#6b7280] text-[12px]">D.O.B</div>
-                      <p className="font-[500]">{user?.DOB?.split("T")[0]}</p>
-                    </div>
+                <div className={styles.profileActions}>
+                  {canEdit && (
+                    <button
+                      className={styles.absent}
+                      onClick={() => setAbsentModel(true)}
+                    >
+                      <EventBusyOutlinedIcon sx={{ fontSize: "16px" }} />
+                      Make Absent
+                    </button>
+                  )}
+                  {canEdit && (
+                    <button
+                      onClick={() => setIsOpen(true)}
+                      className={styles.editBtn}
+                    >
+                      <EditOutlinedIcon sx={{ fontSize: "16px" }} />
+                      Edit
+                    </button>
+                  )}
+                  {canAdd && (
+                    <button
+                      className={styles.addTermBtn}
+                      onClick={() => {
+                        setTimeout(fetchSubjects, 0);
+                        setEditMode(false);
+                        setAcademic("");
+                        setTermModal(true);
+                      }}
+                    >
+                      <AddOutlinedIcon sx={{ fontSize: "17px" }} />
+                      Add Term / Sem
+                    </button>
+                  )}
+                  <div className={styles.statusPill}>
+                    <span
+                      className={
+                        status
+                          ? styles.statusPillLabelActive
+                          : styles.statusPillLabelInactive
+                      }
+                    >
+                      {status ? "Active" : "Inactive"}
+                    </span>
+                    <Switch
+                      value={status}
+                      onChange={onChange}
+                      size="small"
+                      loading={statusUpdating}
+                      disabled={!canEdit || statusUpdating}
+                    />
                   </div>
+                </div>
+              </div>
+
+              <div className={styles.infoGrid}>
+                {[
+                  ["Register Number", user?.ID],
+                  ["Phone", user?.mobileNo],
+                  ["E-Mail", user?.email],
+                  ["Date of Birth", formatDisplayDate(user?.DOB)],
+                  ["Blood Group", user?.blood],
+                ].map(([label, value]) => (
+                  <div className={styles.infoItem} key={label}>
+                    <span className={styles.infoLabel}>{label}</span>
+                    <span className={styles.infoValue} title={value || ""}>
+                      {value || "-"}
+                    </span>
+                  </div>
+                ))}
+                <div className={styles.infoItem}>
+                  <span className={styles.infoLabel}>Password</span>
+                  <span className={styles.infoValue}>
+                    {showPassword ? user?.password || "-" : "••••••••"}
+                    {user?.password && (
+                      <button
+                        type="button"
+                        className={styles.revealBtn}
+                        onClick={() => setShowPassword((v) => !v)}
+                      >
+                        {showPassword ? "Hide" : "Show"}
+                      </button>
+                    )}
+                  </span>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white border border-[#eef0f5] mt-3 p-3 rounded-[12px]">
-              <h4 className="text-[16px] font-semibold text-[#123d84] mb-3">
-                Term / Semester Details
-              </h4>
+            {/* ================= TERM / SEM ================= */}
+            <div className={styles.card}>
+              <div className={styles.cardHeader}>
+                <h4 className={styles.cardTitle}>
+                  <span className={styles.cardIcon}>
+                    <MenuBookOutlinedIcon sx={{ fontSize: 18 }} />
+                  </span>
+                  Term / Semester Details
+                </h4>
+                {termList.length > 0 && (
+                  <span className={styles.countBadge}>{termList.length}</span>
+                )}
+              </div>
 
               {termLoading ? (
-                <p className="text-sm text-gray-500">Loading records...</p>
+                <p className={styles.muted}>Loading records...</p>
               ) : termList.length > 0 ? (
-                termList.map((p) => (
-                  <div
-                    key={p._id}
-                    className="bg-[#f8fafd] border border-[#eef0f5] p-3 rounded-[10px] mb-3"
-                  >
-                    {/* Header */}
-                    <div className="flex justify-between items-center mb-2">
-                      <div>
-                        <p className="font-medium">
-                          {p.Academic || "—"} ({p.exam || "—"})
-                        </p>
-                        <p className="text-sm text-gray-500">
-                          Total : {p.total} | Avg : {p.average}
-                        </p>
-                      </div>
-
-                      <div className="flex gap-3 items-center">
-                        {canEdit && (
-                          <EditOutlinedIcon
-                            sx={{ cursor: "pointer", fontSize: 18 }}
-                            onClick={() => openEditTermSem(p)}
-                          />
-                        )}
-
-                        {canDelete && (
-                          <span
-                            className="text-red-600 text-sm cursor-pointer"
-                            onClick={() => setDeleteId(p._id)}
-                          >
-                            Delete
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* 🔥 Revaluation Section */}
-                    {p?.Marks?.filter(
-                      (m) => m.revaluationUrl && m.revaluationUrl.trim() !== "",
-                    ).length > 0 && (
-                      <div className="border-t pt-2 mt-2">
-                        <p className="text-sm font-medium mb-2">
-                          Revaluation Papers:
-                        </p>
-
-                        {p.Marks.filter(
-                          (m) =>
-                            m.revaluationUrl && m.revaluationUrl.trim() !== "",
-                        ).map((m, index) => (
-                          <div
-                            key={index}
-                            className="flex justify-between items-center bg-gray-50 px-3 py-2 rounded mb-1"
-                          >
-                            <span className="text-sm font-medium">
-                              {m.subjectName}
-                            </span>
-
-                            <button
-                              onClick={() => handleDownload(m.revaluationUrl)}
-                              className="text-blue-600 hover:text-blue-800"
-                            >
-                              ⬇️
-                            </button>
+                <div className={styles.termList}>
+                  {termList.map((p) => {
+                    const revals =
+                      p?.Marks?.filter(
+                        (m) => m.revaluationUrl && m.revaluationUrl.trim() !== "",
+                      ) || [];
+                    return (
+                      <div key={p._id} className={styles.termItem}>
+                        <div className={styles.termHead}>
+                          <div>
+                            <p className={styles.termTitle}>
+                              {p.Academic || "—"}
+                              <span className={styles.termExam}>{p.exam || "—"}</span>
+                            </p>
+                            <div className={styles.termStats}>
+                              <span>
+                                Total <b>{p.total ?? "-"}</b>
+                              </span>
+                              <span>
+                                Average <b>{p.average ?? "-"}</b>
+                              </span>
+                            </div>
                           </div>
-                        ))}
+                          <div className={styles.termActions}>
+                            {canEdit && (
+                              <button
+                                type="button"
+                                className={styles.iconBtn}
+                                title="Edit"
+                                onClick={() => openEditTermSem(p)}
+                              >
+                                <EditOutlinedIcon sx={{ fontSize: 17 }} />
+                              </button>
+                            )}
+                            {canDelete && (
+                              <button
+                                type="button"
+                                className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+                                title="Delete"
+                                onClick={() => setDeleteId(p._id)}
+                              >
+                                <CloseOutlinedIcon sx={{ fontSize: 17 }} />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {revals.length > 0 && (
+                          <div className={styles.revalBox}>
+                            <p className={styles.revalTitle}>Revaluation Papers</p>
+                            {revals.map((m, index) => (
+                              <div key={index} className={styles.docRow}>
+                                <span className={styles.docName}>
+                                  <DescriptionOutlinedIcon sx={{ fontSize: 18 }} />
+                                  {m.subjectName}
+                                </span>
+                                <button
+                                  type="button"
+                                  className={styles.downloadBtn}
+                                  onClick={() => handleDownload(m.revaluationUrl)}
+                                >
+                                  Download
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                ))
+                    );
+                  })}
+                </div>
               ) : (
-                <div className="flex flex-col items-center justify-center gap-2 py-10 bg-[#f8fafd] border border-dashed border-[#e5e7eb] rounded-[12px]">
-                  <MenuBookOutlinedIcon
-                    sx={{ fontSize: 28, color: "#c2c8d4" }}
-                  />
-                  <p className="text-sm text-gray-400">No Term / Sem Records</p>
+                <div className={styles.emptyBox}>
+                  <MenuBookOutlinedIcon sx={{ fontSize: 28, color: "#c2c8d4" }} />
+                  <p>No term / semester records yet</p>
                 </div>
               )}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 md:grid-cols-2 gap-3 mt-3">
-              <div className="bg-white border border-[#eef0f5] px-[20px] py-[10px] rounded-[12px]">
-                <div className="flex justify-between items-center">
-                  <h4 className="text-[16px] font-semibold text-[#123d84]">
-                    Attendance Details
+            <div className={styles.twoCol}>
+              {/* ================= ATTENDANCE ================= */}
+              <div className={styles.card}>
+                <div className={styles.cardHeader}>
+                  <h4 className={styles.cardTitle}>
+                    <span className={styles.cardIcon}>
+                      <EventBusyOutlinedIcon sx={{ fontSize: 18 }} />
+                    </span>
+                    Attendance
                   </h4>
-                  <div>
-                    <RangePicker
-                      format="YYYY-MM-DD"
-                      onChange={(dates) => {
-                        if (dates && dates.length === 2) {
-                          setSelectedRange([
-                            {
-                              startDate: dates[0].toDate(),
-                              endDate: dates[1].toDate(),
-                              key: "selection",
-                            },
-                          ]);
-                        }
-                      }}
-                      value={[
-                        dayjs(selectedRange[0].startDate),
-                        dayjs(selectedRange[0].endDate),
-                      ]}
-                    />
-                  </div>
-                  {/* <div className='text-white  bg-gradient-to-b from-[#144196] to-[#061530] text-[12px] px-[40px] p-2 rounded-lg'>Make Absent</div> */}
+                  <RangePicker
+                    format="DD MMM YYYY"
+                    allowClear={false}
+                    onChange={(dates) => {
+                      if (dates && dates.length === 2) {
+                        setSelectedRange([
+                          {
+                            startDate: dates[0].toDate(),
+                            endDate: dates[1].toDate(),
+                            key: "selection",
+                          },
+                        ]);
+                      }
+                    }}
+                    value={[
+                      dayjs(selectedRange[0].startDate),
+                      dayjs(selectedRange[0].endDate),
+                    ]}
+                  />
                 </div>
+
                 {totalcount && (
-                  <div className="grid grid-cols-2 lg:grid-cols-3 md:grid-cols-2 gap-3 mt-5">
-                    <div className="bg-[#fdecec] border border-[#fbdada] rounded-[12px] px-[18px] py-[14px]">
-                      <EventBusyOutlinedIcon
-                        sx={{ fontSize: 20, color: "#d92d20" }}
-                      />
-                      <p className="text-[#d92d20] text-[11px] mt-1">
-                        Absents this month
-                      </p>
-                      <p className="text-[#d92d20] text-[26px] font-[700]">
+                  <div className={styles.statRow}>
+                    <div className={`${styles.stat} ${styles.statRed}`}>
+                      <span className={styles.statLabel}>Absents this month</span>
+                      <span className={styles.statValue}>
                         {totalcount?.total?.currentMonth || 0}
-                      </p>
+                      </span>
                     </div>
-                    <div className="bg-[#fdecec] border border-[#fbdada] rounded-[12px] px-[18px] py-[14px]">
-                      <EventBusyOutlinedIcon
-                        sx={{ fontSize: 20, color: "#d92d20" }}
-                      />
-                      <p className="text-[#d92d20] text-[11px] mt-1">
-                        Absents last month
-                      </p>
-                      <p className="text-[#d92d20] text-[26px] font-[700]">
+                    <div className={`${styles.stat} ${styles.statAmber}`}>
+                      <span className={styles.statLabel}>Absents last month</span>
+                      <span className={styles.statValue}>
                         {totalcount?.total?.prevMonth || 0}
-                      </p>
+                      </span>
                     </div>
-                    <div className="bg-[#e9f7ef] border border-[#d3f0de] rounded-[12px] px-[18px] py-[14px]">
-                      <TrendingUpOutlinedIcon
-                        sx={{ fontSize: 20, color: "#12805c" }}
-                      />
-                      <p className="text-[#12805c] text-[11px] mt-1">
-                        Attendance Rate
-                      </p>
-                      <p className="text-[#6b7280] text-[11px]">
-                        Present Days : {Studentattendancerate?.presentDays || 0}
-                      </p>
-                      <p className="text-[#12805c] text-[26px] font-[700]">
+                    <div className={`${styles.stat} ${styles.statGreen}`}>
+                      <span className={styles.statLabel}>
+                        <TrendingUpOutlinedIcon sx={{ fontSize: 15 }} /> Attendance rate
+                      </span>
+                      <span className={styles.statValue}>
                         {Studentattendancerate?.attendanceRate || 0}
-                      </p>
+                      </span>
+                      <span className={styles.statSub}>
+                        {Studentattendancerate?.presentDays || 0} present days
+                      </span>
                     </div>
                   </div>
                 )}
+
                 {studentattendance.length > 0 ? (
-                  studentattendance.map((item, index) => (
-                    <div
-                      key={index}
-                      className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-[12px] bg-[#f8fafd] border border-[#eef0f5] rounded-[12px] px-[20px] py-[10px] my-5"
-                    >
-                      <div>
-                        <div className="text-[#6b7280]">Date</div>
-                        <p
-                          className="font-[500]"
-                          style={{ color: item?.onLeave ? "red" : "" }}
-                        >
-                          {new Date(item.date).toLocaleDateString()}
-                        </p>
-                      </div>
-                      <div>
-                        <div className="text-[#6b7280]">Break-in</div>
-                        <p className="font-[500]">
-                          {item?.onLeave ? (
-                            <span style={{ color: "red" }}>-</span>
-                          ) : item.breakTime[0] ? (
-                            formatTime(item?.breakTime[0])
-                          ) : (
-                            "-"
-                          )}
-                        </p>
-                      </div>
-                      <div>
-                        <div className="text-[#6b7280]">Break-out</div>
-                        <p className="font-[500]">
-                          {item?.onLeave ? (
-                            <span style={{ color: "red" }}>-</span>
-                          ) : item.breakTime[1] ? (
-                            formatTime(item?.breakTime[1])
-                          ) : (
-                            "-"
-                          )}
-                        </p>
-                      </div>
-                      <div>
-                        <div className="text-[#6b7280]">Check-in</div>
-                        <p className="font-[500]">
-                          {item?.onLeave ? (
-                            <span style={{ color: "red" }}>Leave</span>
-                          ) : item.inTime ? (
-                            formatTime(item?.inTime)
-                          ) : (
-                            "-"
-                          )}
-                        </p>
-                      </div>
-                      <div>
-                        <div className="text-[#6b7280]">Check-out</div>
-                        <p className="font-[500]">
-                          {item?.onLeave ? (
-                            <span style={{ color: "red" }}>-</span>
-                          ) : item.outTime ? (
-                            formatTime(item?.outTime)
-                          ) : (
-                            "-"
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                  ))
+                  <div className={styles.tableWrap}>
+                    <table className={styles.miniTable}>
+                      <thead>
+                        <tr>
+                          <th>Date</th>
+                          <th>Check-in</th>
+                          <th>Break-in</th>
+                          <th>Break-out</th>
+                          <th>Check-out</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {studentattendance.map((item, index) => (
+                          <tr key={index} className={item?.onLeave ? styles.leaveRow : ""}>
+                            <td className={styles.strong}>
+                              {formatDisplayDate(item.date)}
+                            </td>
+                            {item?.onLeave ? (
+                              <td colSpan={4}>
+                                <span className={`${styles.badge} ${styles.badgeRed}`}>
+                                  On Leave
+                                </span>
+                              </td>
+                            ) : (
+                              <>
+                                <td>{item.inTime ? formatTime(item.inTime) : "-"}</td>
+                                <td>
+                                  {item.breakTime?.[0] ? formatTime(item.breakTime[0]) : "-"}
+                                </td>
+                                <td>
+                                  {item.breakTime?.[1] ? formatTime(item.breakTime[1]) : "-"}
+                                </td>
+                                <td>{item.outTime ? formatTime(item.outTime) : "-"}</td>
+                              </>
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 ) : (
-                  <div>
-                    <img
-                      src={nodata}
-                      alt=""
-                      width={"200px"}
-                      height={"200px"}
-                      className="m-auto mt-[30px]"
-                    />
-                    <p className="text-center text-[#6b7280] font-semibold">
-                      No Data Found
-                    </p>
+                  <div className={styles.emptyBox}>
+                    <img src={nodata} alt="" width={120} height={120} />
+                    <p>No attendance records for this period</p>
                   </div>
                 )}
               </div>
-              <div>
-                <div className="bg-white border border-[#eef0f5] px-[20px] py-[10px] rounded-[12px] ">
-                  <h4 className="text-[16px] font-semibold text-[#123d84]">
-                    Fee Details
-                  </h4>
-                  <div className="bg-[#f8fafd] border border-[#eef0f5] rounded-[12px] px-[20px] py-[15px] my-5">
-                    <div className="grid grid-cols-5 text-[13px] font-semibold text-[#123d84] border-b border-[#f0f1f5] pb-2">
-                      <div>Semester</div>
-                      <div className="text-center">Fee</div>
-                      <div className="text-center">Paid</div>
-                      <div className="text-center">Discount</div>
-                      <div className="text-center">Pending</div>
-                    </div>
 
-                    {feeDetails.map((item) => (
-                      <div
-                        key={item._id}
-                        className="grid grid-cols-5 text-[13px] py-3 border-b border-[#f0f1f5] items-center"
-                      >
-                        <div>Semester {item.noOfsem}</div>
-                        <div className="text-center">₹{item.semFee}</div>
-                        <div className="text-center">₹{item.paidAmount}</div>
-                        <div className="text-center text-[#12805c]">
-                          {item.discountCredited
-                            ? `₹${item.discountCredited}`
-                            : "-"}
-                        </div>
-                        <div className="text-center">₹{item.pendingAmount}</div>
+              <div className={styles.stack}>
+                {/* ================= FEES ================= */}
+                <div className={styles.card}>
+                  <div className={styles.cardHeader}>
+                    <h4 className={styles.cardTitle}>
+                      <span className={styles.cardIcon}>₹</span>
+                      Fee Details
+                    </h4>
+                  </div>
+                  {feeDetails.length > 0 ? (
+                    <div className={styles.tableWrap}>
+                      <table className={`${styles.miniTable} ${styles.feeTable}`}>
+                        <thead>
+                          <tr>
+                            <th>Semester</th>
+                            <th>Fee</th>
+                            <th>Paid</th>
+                            <th>Discount</th>
+                            <th>Pending</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {feeDetails.map((item) => (
+                            <tr key={item._id}>
+                              <td className={styles.strong}>Semester {item.noOfsem}</td>
+                              <td>{formatINR(item.semFee)}</td>
+                              <td>{formatINR(item.paidAmount)}</td>
+                              <td className={styles.green}>
+                                {item.discountCredited ? formatINR(item.discountCredited) : "-"}
+                              </td>
+                              <td className={item.pendingAmount > 0 ? styles.red : styles.green}>
+                                {formatINR(item.pendingAmount)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                        <tfoot>
+                          <tr>
+                            <td>Total</td>
+                            <td>{formatINR(sumBy(feeDetails, "semFee"))}</td>
+                            <td>{formatINR(sumBy(feeDetails, "paidAmount"))}</td>
+                            <td className={styles.green}>
+                              {formatINR(sumBy(feeDetails, "discountCredited"))}
+                            </td>
+                            <td
+                              className={
+                                sumBy(feeDetails, "pendingAmount") > 0
+                                  ? styles.red
+                                  : styles.green
+                              }
+                            >
+                              {formatINR(sumBy(feeDetails, "pendingAmount"))}
+                            </td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                  ) : (
+                    <div className={styles.emptyBox}>
+                      <p>No fee records</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* ================= DOCUMENTS ================= */}
+                <div className={styles.card}>
+                  <div className={styles.cardHeader}>
+                    <h4 className={styles.cardTitle}>
+                      <span className={styles.cardIcon}>
+                        <DescriptionOutlinedIcon sx={{ fontSize: 18 }} />
+                      </span>
+                      Documents
+                    </h4>
+                  </div>
+                  <div className={styles.docList}>
+                    {[
+                      ["Aadhar Card", user?.aadharURL],
+                      ["Original Certificate", user?.certificateURL],
+                    ].map(([label, url]) => (
+                      <div className={styles.docRow} key={label}>
+                        <span className={styles.docName}>
+                          <DescriptionOutlinedIcon sx={{ fontSize: 18 }} />
+                          {label}
+                        </span>
+                        {url ? (
+                          <button
+                            type="button"
+                            className={styles.downloadBtn}
+                            onClick={() => handleDownload(url)}
+                          >
+                            Download
+                            <img src={Import} alt="" />
+                          </button>
+                        ) : (
+                          <span className={styles.muted}>Not uploaded</span>
+                        )}
                       </div>
                     ))}
-
-                    {/* Total */}
-                    <div className="grid grid-cols-5 text-[13px] font-semibold py-3 items-center">
-                      <div>Total</div>
-
-                      <div className="text-center">
-                        ₹
-                        {feeDetails.reduce((sum, item) => sum + item.semFee, 0)}
-                      </div>
-
-                      <div className="text-center">
-                        ₹
-                        {feeDetails.reduce(
-                          (sum, item) => sum + item.paidAmount,
-                          0,
-                        )}
-                      </div>
-
-                      <div className="text-center text-[#12805c]">
-                        ₹
-                        {feeDetails.reduce(
-                          (sum, item) => sum + (item.discountCredited || 0),
-                          0,
-                        )}
-                      </div>
-
-                      <div className="text-center">
-                        ₹
-                        {feeDetails.reduce(
-                          (sum, item) => sum + item.pendingAmount,
-                          0,
-                        )}
-                      </div>
-                    </div>
                   </div>
                 </div>
-                <div className="bg-white border border-[#eef0f5] px-[20px] py-[10px] rounded-[12px] my-3">
-                  <h4 className="text-[16px] font-semibold text-[#123d84]">
-                    Documents
-                  </h4>
-                  <div className="text-[12px] bg-[#f8fafd] border border-[#eef0f5] rounded-[12px] px-[20px] py-[10px] my-2 ">
-                    <div className="flex justify-between items-center">
-                      <h4>Aadhar card</h4>
-                      <button
-                        className="flex items-center cursor-pointer text-transparent bg-clip-text bg-gradient-to-b from-[#144196] to-[#061530]"
-                        onClick={() => handleDownload(user.aadharURL)}
-                      >
-                        Download <img src={Import} alt="" className="px-2" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="text-[12px] bg-[#f8fafd] border border-[#eef0f5] rounded-[12px] px-[20px] py-[10px] my-2 ">
-                    <div className="flex justify-between items-center">
-                      <h4>Original</h4>
-                      <button
-                        className="flex items-center text-transparent bg-clip-text bg-gradient-to-b cursor-pointer from-[#144196] to-[#061530]"
-                        onClick={() => handleDownload(user.certificateURL)}
-                      >
-                        Download <img src={Import} alt="" className="px-2" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-white border border-[#eef0f5] px-[20px] py-[10px] rounded-[12px] my-3">
-                  <h4 className="text-[16px] font-semibold text-[#123d84]">
-                    Personal Details
-                  </h4>
 
-                  <div className="text-[14px] font-normal my-2">
-                    <div className="flex justify-around items-center my-1">
-                      <div className="w-[30%]">Father Name</div>
-                      <div className="w-[5%]">:</div>
-                      <div className="w-[70%]">
-                        {user?.fatherName?.replace(/\b\w/g, (char) =>
-                          char.toUpperCase(),
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex justify-around items-center my-1">
-                      <div className="w-[30%]">Contact No</div>
-                      <div className="w-[5%]">:</div>
-                      <div className="w-[70%]"> {user?.alterMobileNo} </div>
-                    </div>
-                    <div className="flex justify-around items-center my-1">
-                      <div className="w-[30%]">Address</div>
-                      <div className="w-[5%]">:</div>
-                      <div className="w-[70%]">
-                        <p className="truncate overflow-hidden whitespace-nowrap w-[80%]">
-                          {user?.address}{" "}
-                        </p>{" "}
-                      </div>
-                    </div>
+                {/* ================= PERSONAL ================= */}
+                <div className={styles.card}>
+                  <div className={styles.cardHeader}>
+                    <h4 className={styles.cardTitle}>
+                      <span className={styles.cardIcon}>
+                        <StarIcon sx={{ fontSize: 16 }} />
+                      </span>
+                      Personal Details
+                    </h4>
                   </div>
+                  <dl className={styles.kvList}>
+                    <dt>Father Name</dt>
+                    <dd style={{ textTransform: "capitalize" }}>
+                      {user?.fatherName || "-"}
+                    </dd>
+                    <dt>Contact No</dt>
+                    <dd>{user?.alterMobileNo || "-"}</dd>
+                    <dt>Address</dt>
+                    <dd>{user?.address || "-"}</dd>
+                  </dl>
                 </div>
               </div>
             </div>

@@ -626,3 +626,257 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ================= SEMESTER PAGE POLISH (scoped to SemExam) ================= */
+
+.semPage .headerBar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.semPage .headerBar h3 {
+  font-size: 28px;
+}
+
+.pageSubtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: #6b7280;
+}
+
+.countBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #e8effb;
+  color: #123d84;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.semPage .exportBtn {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid #123d84;
+  background: #fff;
+  color: #123d84;
+  font-size: 14px;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.semPage .exportBtn:hover {
+  opacity: 1;
+  background: #f3f6fc;
+}
+
+/* Filters: one tidy row, search fills the rest */
+.semPage .filters {
+  border-color: #e9edf5;
+  box-shadow: 0 2px 10px rgba(15, 27, 51, 0.04);
+}
+
+.semPage .filters select {
+  flex: 0 1 auto;
+  min-width: 140px;
+}
+
+.searchWrap {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 200px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6b7280;
+  font-size: 17px;
+  pointer-events: none;
+}
+
+.semPage .searchWrap .search {
+  width: 100%;
+  padding-left: 36px;
+  box-sizing: border-box;
+}
+
+/* Table */
+.semPage .tableCard {
+  border-color: #e9edf5;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(15, 27, 51, 0.05);
+  overflow: hidden;
+}
+
+.semPage .table th {
+  padding: 15px 18px;
+  font-size: 11.5px;
+  letter-spacing: 0.6px;
+  color: #dbe6ff;
+}
+
+.semPage .table td {
+  padding: 15px 18px;
+  vertical-align: middle;
+}
+
+.semPage .table tbody tr:nth-child(even) {
+  background: #fbfcfe;
+}
+
+.semPage .table tbody tr:hover {
+  background: #f3f7ff;
+}
+
+.semPage .table th.thRight,
+.semPage .table td.tdRight {
+  text-align: right;
+}
+
+.stackCell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cellPrimary {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #1f2937;
+  text-transform: capitalize;
+}
+
+.cellPrimaryNormal {
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.cellSecondary {
+  font-size: 12px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.examChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.examChip,
+.academicChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.examChip {
+  background: #eef3fb;
+  color: #123d84;
+}
+
+.academicChip {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.totalCell {
+  font-weight: 600;
+  color: #1f2937;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Percentage with a progress bar */
+.pctCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 150px;
+  --pct-color: #12805c;
+  --pct-track: #e7f7ee;
+}
+
+.pctCell[data-tone="mid"] {
+  --pct-color: #c2410c;
+  --pct-track: #fff1e6;
+}
+
+.pctCell[data-tone="low"] {
+  --pct-color: #d92d20;
+  --pct-track: #fdecec;
+}
+
+.pctValue {
+  min-width: 48px;
+  font-weight: 600;
+  color: var(--pct-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.pctBar {
+  flex: 1;
+  max-width: 110px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--pct-track);
+  overflow: hidden;
+}
+
+.pctFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--pct-color);
+}
+
+.semPage .viewBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid #dbe4f3;
+  border-radius: 10px;
+  background: #f5f8fd;
+  color: #123d84;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.semPage .viewBtn:hover {
+  background: #e8effb;
+}
+
+@media (max-width: 768px) {
+  .semPage .filters select,
+  .searchWrap {
+    flex: 1 1 100%;
+  }
+}

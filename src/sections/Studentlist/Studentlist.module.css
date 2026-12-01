@@ -514,3 +514,230 @@
     justify-content: center;
   }
 }
+
+/* ================= PAGE POLISH ================= */
+
+.pageHeader {
+  align-items: center;
+}
+
+.heading {
+  font-size: 28px;
+}
+
+.pageSubtitle {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: #6b7280;
+}
+
+.primaryBtn,
+.exportBtn {
+  height: 42px;
+  padding: 0 18px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+/* Export as a secondary (outlined) action next to Add Student */
+.exportBtn {
+  background: #fff;
+  color: #123d84;
+  border: 1px solid #123d84;
+}
+
+.exportBtn:hover {
+  filter: none;
+  background: #f3f6fc;
+}
+
+/* Filter bar: search fills the remaining width */
+.filterBar {
+  border-color: #e9edf5;
+  box-shadow: 0 2px 10px rgba(15, 27, 51, 0.04);
+}
+
+.filterBar > .searchBox {
+  flex: 1 1 220px;
+  min-width: 200px;
+  width: auto;
+}
+
+/* Stat cards: icon tile + label/number, all on white */
+.statCard {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border-color: #e9edf5;
+  box-shadow: 0 2px 10px rgba(15, 27, 51, 0.04);
+}
+
+.statGreen,
+.statRed {
+  background: #fff;
+  border-color: #e9edf5;
+}
+
+.statText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.statCard .statText p:nth-of-type(1) {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.statCard .statText p:nth-of-type(2) {
+  color: #111827;
+  font-size: 28px;
+  line-height: 1.15;
+  margin-top: 2px;
+}
+
+.statIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  font-size: 22px;
+}
+
+.statIconTotal {
+  background: #eef3fb;
+  color: #123d84;
+}
+
+.statIconGreen {
+  background: #e7f7ee;
+  color: #12805c;
+}
+
+.statIconRed {
+  background: #fdecec;
+  color: #d92d20;
+}
+
+.statViewBtn {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.statViewBtn:hover {
+  transform: translateY(-50%) scale(1.06);
+}
+
+.statSelectedTotal {
+  border-color: #a9bde0;
+}
+
+.statSelectedGreen {
+  border-color: #8fd4b0;
+  background: #f6fcf8;
+}
+
+.statSelectedRed {
+  border-color: #f5b5b0;
+  background: #fef8f7;
+}
+
+/* Table card */
+.tableCard {
+  border-color: #e9edf5;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(15, 27, 51, 0.05);
+}
+
+.table th {
+  padding: 15px 18px;
+  font-size: 11.5px;
+  letter-spacing: 0.6px;
+  color: #dbe6ff;
+}
+
+.table th.thAction,
+.table td.tdAction {
+  text-align: right;
+}
+
+.table td {
+  padding: 16px 18px;
+}
+
+.table tbody tr:nth-child(even) {
+  background: #fbfcfe;
+}
+
+.table tbody tr:hover {
+  background: #f3f7ff;
+}
+
+.profileInfo {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.cellPrimary {
+  font-size: 14.5px;
+  color: #1f2937;
+}
+
+.profileMeta {
+  white-space: nowrap;
+}
+
+.courseCell {
+  color: #1f2937;
+  font-weight: 500;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Pills with a status dot */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.pill::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.pillPlaced {
+  color: #c2410c;
+}
+
+/* View as a bordered chip button */
+.viewBtn {
+  border: 1px solid #dbe4f3;
+  background: #f5f8fd;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.viewBtn:hover {
+  background: #e8effb;
+}
+
+@media (max-width: 768px) {
+  .filterBar > .searchBox {
+    flex: 1 1 100%;
+  }
+}
