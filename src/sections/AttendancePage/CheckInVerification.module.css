@@ -340,3 +340,12 @@
     margin-bottom: 8px;
   }
 }
+
+/* Let long "Shared laptop with ..." flags wrap instead of widening the table */
+.flag,
+.skipped {
+  white-space: normal;
+  max-width: 220px;
+  line-height: 1.35;
+  border-radius: 10px;
+}

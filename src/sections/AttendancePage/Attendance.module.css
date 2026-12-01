@@ -453,3 +453,339 @@
   margin-left: 0;
   border: 1px solid transparent;
 }
+
+/* ================= PAGE POLISH ================= */
+
+.pageSubtitle {
+  display: block;
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: #6b7280;
+}
+
+.campusBtn,
+.headingActions .exportBtn {
+  height: 42px;
+  padding: 0 18px;
+  box-sizing: border-box;
+}
+
+/* Filter bar: search fills the rest */
+.attendancerightdiv {
+  border-color: #e9edf5;
+  box-shadow: 0 2px 10px rgba(15, 27, 51, 0.04);
+}
+
+.attendancerightdiv > .searchWrapper {
+  flex: 1 1 220px;
+  min-width: 200px;
+  width: auto;
+}
+
+/* ---------- Stat cards ---------- */
+.statGrid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.statCard {
+  --tone: #123d84;
+  --tone-bg: #eef3fb;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e9edf5;
+  box-shadow: 0 2px 10px rgba(15, 27, 51, 0.04);
+  box-sizing: border-box;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.statCard:hover {
+  box-shadow: 0 8px 22px rgba(18, 61, 132, 0.08);
+  transform: translateY(-1px);
+}
+
+.statCard[data-tone="green"] {
+  --tone: #12805c;
+  --tone-bg: #e7f7ee;
+}
+
+.statCard[data-tone="red"] {
+  --tone: #d92d20;
+  --tone-bg: #fdecec;
+}
+
+.statCard[data-tone="amber"] {
+  --tone: #b45309;
+  --tone-bg: #fff4e0;
+}
+
+.statCard[data-tone="purple"] {
+  --tone: #6d28d9;
+  --tone-bg: #f3effe;
+}
+
+.statIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--tone-bg);
+  color: var(--tone);
+}
+
+.statText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.statLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.statValue {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--tone);
+}
+
+.statCard[data-tone="blue"] .statValue {
+  color: #111827;
+}
+
+.statLinkBtn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 1px solid #e3d9fb;
+  border-radius: 10px;
+  background: #f8f5ff;
+  color: #6d28d9;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.statLinkBtn:hover {
+  background: #6d28d9;
+  color: #fff;
+  transform: translateX(2px);
+}
+
+/* ---------- Table ---------- */
+.attendancebottom {
+  border-color: #e9edf5;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(15, 27, 51, 0.05);
+}
+
+.attTable th {
+  padding: 15px 16px;
+  font-size: 11.5px;
+  letter-spacing: 0.6px;
+  color: #dbe6ff;
+}
+
+.attTable td {
+  padding: 14px 16px;
+  vertical-align: middle;
+}
+
+/* cancel the old column-index colouring; cells colour themselves now */
+.attTable tr td:nth-child(4),
+.attTable tr td:nth-child(5),
+.attTable tr td:nth-child(6),
+.attTable tr td:nth-child(7) {
+  color: #374151;
+  font-weight: 400;
+}
+
+.attTable tbody tr:nth-child(even) {
+  background: #fbfcfe;
+}
+
+.attTable tbody tr:hover {
+  background: #f3f7ff;
+}
+
+.attTable tbody tr.leaveRow {
+  background: #fffafa;
+}
+
+.stackCell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 170px;
+}
+
+.cellPrimary {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #1f2937;
+  text-transform: capitalize;
+}
+
+.cellSecondary {
+  font-size: 12px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.courseCell {
+  min-width: 150px;
+  max-width: 200px;
+  color: #1f2937;
+  line-height: 1.4;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.timeIn,
+.timeOut {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.attTable .timeIn {
+  color: #12805c;
+}
+
+.attTable .timeOut {
+  color: #123d84;
+}
+
+.attTable .timeEmpty {
+  color: #b6bcc8;
+}
+
+.breakRange {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  color: #374151;
+}
+
+.breakArrow {
+  color: #9ca3af;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tag::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.tagRed {
+  background: #fdecec;
+  color: #d92d20;
+}
+
+.tagAmber {
+  background: #fff4e0;
+  color: #b45309;
+}
+
+.remarksCell {
+  max-width: 200px;
+  color: #4b5563;
+  font-size: 13px;
+}
+
+@media screen and (max-width: 767px) {
+  .attendancerightdiv > .searchWrapper {
+    flex: 1 1 100%;
+  }
+  .statGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Fit the attendance table to the card - no horizontal scroll on desktop */
+.attTable {
+  min-width: 0;
+}
+
+.attTable th,
+.attTable td {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.attTable .stackCell {
+  min-width: 0;
+}
+
+.attTable .cellSecondary {
+  white-space: normal;
+}
+
+.attTable .courseCell {
+  min-width: 110px;
+  max-width: 170px;
+}
+
+.attTable .remarksCell {
+  max-width: 140px;
+}
+
+/* Only allow sideways scrolling on small screens, where it can't fit */
+@media screen and (max-width: 1024px) {
+  .attTable {
+    min-width: 900px;
+  }
+}
+
+/* Stat card text takes the free space and wraps instead of running under
+   the Leave Requests arrow button */
+.statText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.statLabel {
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.statLinkBtn {
+  margin-left: 4px;
+  width: 36px;
+  height: 36px;
+}

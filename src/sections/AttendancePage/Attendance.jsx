@@ -284,6 +284,19 @@ const Attandance = () => {
     });
   };
 
+  // "2026-12-01T00:00:00Z" -> "01 Dec 2026"
+  const formatDay = (value) => {
+    if (!value) return "-";
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return String(value).split("T")[0];
+    return d.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  };
+
 
 
 
@@ -349,7 +362,12 @@ const Attandance = () => {
       <ToastContainer />
       <div className={styles.attendancetop}>
         <div className={`${styles.attendanceleft} ${styles.headingRow}`}>
-          <p>Attendance</p>
+          <div>
+            <p>Attendance</p>
+            <span className={styles.pageSubtitle}>
+              Daily check-ins for {formatDay(date || dayjs().format("YYYY-MM-DD"))}
+            </span>
+          </div>
           <div className={styles.headingActions}>
             {canEditCampus && (
               <button className={styles.campusBtn} onClick={() => setCampusOpen(true)}>
@@ -596,271 +614,188 @@ const Attandance = () => {
         />
       )}
       {rateLoading ? (
-        <div className={styles.attendancemiddle}>
-          <div className={styles.attendancemiddlediv}>
-            <Skeleton variant="text" width={120} height={20} />
-            <Skeleton variant="text" width={80} height={40} />
-          </div>
-
-          <div className={`${styles.attendancemiddlediv} ${styles.statGreen}`}>
-            <Skeleton variant="text" width={160} height={20} />
-            <Skeleton variant="text" width={100} height={40} />
-          </div>
-
-          <div className={`${styles.attendancemiddlediv} ${styles.statRed}`}>
-            <Skeleton variant="text" width={100} height={20} />
-            <Skeleton variant="text" width={60} height={40} />
-          </div>
-
-          <div className={`${styles.attendancemiddlediv} ${styles.statAmber}`}>
-            <Skeleton variant="text" width={130} height={20} />
-            <Skeleton variant="text" width={60} height={40} />
-          </div>
-
-          <div className={`${styles.attendancemiddlediv} ${styles.statRed}`}>
-            <div className={styles.attendancemiddlediv1}>
-              <div>
-                <Skeleton variant="text" width={120} height={20} />
-                <Skeleton variant="text" width={50} height={30} />
-              </div>
-              <div>
-                <Skeleton variant="circular" width={40} height={40} />
+        <div className={styles.statGrid}>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div className={styles.statCard} key={i}>
+              <Skeleton variant="rounded" width={46} height={46} />
+              <div className={styles.statText}>
+                <Skeleton variant="text" width={110} height={18} />
+                <Skeleton variant="text" width={60} height={34} />
               </div>
             </div>
-          </div>
+          ))}
         </div>
       ) : (
         rate && (
-          <div className={styles.attendancemiddle}>
-            <div className={styles.attendancemiddlediv}>
-              <GroupsOutlinedIcon sx={{ fontSize: 20, color: "#123d84" }} />
-              <p>Total No of Students</p>
-              <p>{rate.studentCount}</p>
-            </div>
-            <div
-              className={`${styles.attendancemiddlediv} ${styles.statGreen}`}
-            >
-              <TrendingUpOutlinedIcon sx={{ fontSize: 20, color: "#12805c" }} />
-              <p>Today Attendance Rate</p>
-              <p>{rate.attendanceRate}</p>
-            </div>
-            <div className={`${styles.attendancemiddlediv} ${styles.statRed}`}>
-              <PersonOffOutlinedIcon sx={{ fontSize: 20, color: "#d92d20" }} />
-              <p>Absent</p>
-              <p>{rate.absentCount}</p>
-            </div>
-            <div
-              className={`${styles.attendancemiddlediv} ${styles.statAmber}`}
-            >
-              <AccessTimeOutlinedIcon sx={{ fontSize: 20, color: "#b45309" }} />
-              <p>Not Checked In</p>
-              <p>{rate.notCheckedInCount}</p>
-            </div>
-            <div className={`${styles.attendancemiddlediv} ${styles.statRed}`}>
-              <div className={styles.attendancemiddlediv1}>
-                <div>
-                  <EventBusyOutlinedIcon
-                    sx={{ fontSize: 20, color: "#d92d20" }}
-                  />
-                  <p>Leave Requests</p>
-                  <p>{rate.leaveRequestCount}</p>
-                </div>
-                <div>
-                  {canViewLeaveRequests && (
-                    <div
-                      className={styles.leaveReqIcon}
-                      onClick={() =>
-                        handleClick(date, courseId, batchId, searchText)
-                      }
-                    >
-                      <FaArrowRight />
-                    </div>
-                  )}
+          <div className={styles.statGrid}>
+            {[
+              {
+                tone: "blue",
+                icon: <GroupsOutlinedIcon sx={{ fontSize: 22 }} />,
+                label: "Total Students",
+                value: rate.studentCount,
+              },
+              {
+                tone: "green",
+                icon: <TrendingUpOutlinedIcon sx={{ fontSize: 22 }} />,
+                label: "Attendance Rate",
+                value: rate.attendanceRate,
+              },
+              {
+                tone: "red",
+                icon: <PersonOffOutlinedIcon sx={{ fontSize: 22 }} />,
+                label: "Absent",
+                value: rate.absentCount,
+              },
+              {
+                tone: "amber",
+                icon: <AccessTimeOutlinedIcon sx={{ fontSize: 22 }} />,
+                label: "Not Checked In",
+                value: rate.notCheckedInCount,
+              },
+            ].map((s) => (
+              <div className={styles.statCard} data-tone={s.tone} key={s.label}>
+                <span className={styles.statIcon}>{s.icon}</span>
+                <div className={styles.statText}>
+                  <span className={styles.statLabel}>{s.label}</span>
+                  <span className={styles.statValue}>{s.value ?? 0}</span>
                 </div>
               </div>
+            ))}
+            <div className={styles.statCard} data-tone="purple">
+              <span className={styles.statIcon}>
+                <EventBusyOutlinedIcon sx={{ fontSize: 22 }} />
+              </span>
+              <div className={styles.statText}>
+                <span className={styles.statLabel}>Leave Requests</span>
+                <span className={styles.statValue}>
+                  {rate.leaveRequestCount ?? 0}
+                </span>
+              </div>
+              {canViewLeaveRequests && (
+                <button
+                  type="button"
+                  className={styles.statLinkBtn}
+                  title="Open leave requests"
+                  aria-label="Open leave requests"
+                  onClick={() => handleClick(date, courseId, batchId, searchText)}
+                >
+                  <FaArrowRight />
+                </button>
+              )}
             </div>
           </div>
         )
       )}
 
       <div className={styles.attendancebottom}>
-        <table className={styles.table}>
+        <table className={`${styles.table} ${styles.attTable}`}>
           <thead>
             <tr>
-              <th>Profile Info</th>
+              <th>Student</th>
               <th>Course</th>
-              <th>Date</th>
-              <th>In-Time</th>
-              <th>Check-in Check</th>
-              <th>Break Out</th>
-              <th>Break In</th>
-              <th>Out Time</th>
+              <th>Check-in</th>
+              <th>Location Check</th>
+              <th>Break</th>
+              <th>Check-out</th>
               <th>Remarks</th>
             </tr>
           </thead>
           {loading ? (
-            <tr>
-              <td
-                colSpan="9"
-                className="text-center py-20 text-lg text-gray-500 font-semibold"
-                style={{ border: "none" }}
-              >
-                <Loader />
-              </td>
-            </tr>
+            <tbody>
+              <tr>
+                <td
+                  colSpan="7"
+                  className="text-center py-20 text-lg text-gray-500 font-semibold"
+                  style={{ border: "none" }}
+                >
+                  <Loader />
+                </td>
+              </tr>
+            </tbody>
           ) : (
             <tbody>
               {Array.isArray(list) && list.length > 0 ? (
-                list.map((item) => (
-                  <tr key={item._id}>
-                    <td style={{ color: item?.onLeave && "#d92d20" }}>
-                      <div style={{ textTransform: "capitalize" }}>
-                        {item.userDetails?.name || item.name}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: 12,
-                          color: item?.onLeave ? "#d92d20" : "#6b7280",
-                        }}
-                      >
-                        {item.userDetails?.studentId || item.studentId}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: 12,
-                          color: item?.onLeave ? "#d92d20" : "#6b7280",
-                        }}
-                      >
-                        {item.userDetails?.mobileNo || item.mobileNo}
-                      </div>
-                    </td>
-                    <td style={{ color: item?.onLeave && "#d92d20" }}>
-                      {item.courseDetails?.courseName}
-                    </td>
-                    {item.date ? (
-                      <td
-                        style={{
-                          color: item?.onLeave && "#d92d20",
-                          textTransform: "capitalize",
-                        }}
-                      >
-                        {item.date?.split("T")[0]}
+                list.map((item) => {
+                  const onLeave = !!item?.onLeave;
+                  const breakOut = item.breakTime?.[0];
+                  const breakIn = item.breakTime?.[1];
+                  return (
+                    <tr key={item._id} className={onLeave ? styles.leaveRow : ""}>
+                      <td>
+                        <div className={styles.stackCell}>
+                          <span className={styles.cellPrimary}>
+                            {item.userDetails?.name || item.name}
+                          </span>
+                          <span className={styles.cellSecondary}>
+                            {[
+                              item.userDetails?.studentId || item.studentId,
+                              item.userDetails?.mobileNo || item.mobileNo,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
+                        </div>
                       </td>
-                    ) : (
-                      <td
-                        style={{
-                          color: item?.onLeave && "#d92d20",
-                          textTransform: "capitalize",
-                        }}
-                      >
-                        {" "}
-                        {date}
+                      <td className={styles.courseCell}>
+                        {item.courseDetails?.courseName || "-"}
                       </td>
-                    )}
-                    <td>
-                      {item?.onLeave ? (
-                        <p style={{ color: "#d92d20" }}>Leave</p>
-                      ) : item?.notCheckedIn ? (
-                        <span className={styles.notCheckedInBadge}>
-                          Not Checked In
-                        </span>
-                      ) : item.inTime ? (
-                        formatTime(item?.inTime)
-                      ) : (
-                        <p
-                          style={{
-                            background: "none",
-                            WebkitBackgroundClip: "initial",
-                            WebkitTextFillColor: "initial",
-                          }}
-                        >
-                          --:--
-                        </p>
-                      )}
-                    </td>
-                    <td>
-                      <CheckInVerification item={item} formatTime={formatTime} />
-                    </td>
-                    <td style={{ color: item?.onLeave && "#d92d20" }}>
-                      {item.breakTime?.length > 0 ? (
-                        item?.breakTime[0] ? (
-                          formatTime(item?.breakTime[0])
+                      <td className={styles.nowrap}>
+                        {onLeave ? (
+                          <span className={`${styles.tag} ${styles.tagRed}`}>
+                            On Leave
+                          </span>
+                        ) : item?.notCheckedIn ? (
+                          <span className={`${styles.tag} ${styles.tagAmber}`}>
+                            Not Checked In
+                          </span>
+                        ) : item.inTime ? (
+                          <span className={styles.timeIn}>
+                            {formatTime(item.inTime)}
+                          </span>
                         ) : (
-                          <p
-                            style={{
-                              background: "none",
-                              WebkitBackgroundClip: "initial",
-                              WebkitTextFillColor: "initial",
-                            }}
-                          >
-                            --:--
-                          </p>
-                        )
-                      ) : (
-                        <p
-                          style={{
-                            background: "none",
-                            WebkitBackgroundClip: "initial",
-                            WebkitTextFillColor: "initial",
-                          }}
-                        >
-                          --:--
-                        </p>
-                      )}
-                    </td>
-                    <td style={{ color: item?.onLeave && "#d92d20" }}>
-                      {item.breakTime?.length > 0 ? (
-                        item?.breakTime[1] ? (
-                          formatTime(item?.breakTime[1])
+                          <span className={styles.timeEmpty}>--:--</span>
+                        )}
+                      </td>
+                      <td>
+                        {onLeave ? (
+                          <span className={styles.timeEmpty}>—</span>
                         ) : (
-                          <p
-                            style={{
-                              background: "none",
-                              WebkitBackgroundClip: "initial",
-                              WebkitTextFillColor: "initial",
-                            }}
-                          >
-                            --:--
-                          </p>
-                        )
-                      ) : (
-                        <p
-                          style={{
-                            background: "none",
-                            WebkitBackgroundClip: "initial",
-                            WebkitTextFillColor: "initial",
-                          }}
-                        >
-                          --:--
-                        </p>
-                      )}
-                    </td>
-                    <td>
-                      {item?.onLeave ? (
-                        ""
-                      ) : item.outTime ? (
-                        formatTime(item?.outTime)
-                      ) : (
-                        <p
-                          style={{
-                            background: "none",
-                            WebkitBackgroundClip: "initial",
-                            WebkitTextFillColor: "initial",
-                          }}
-                        >
-                          --:--
-                        </p>
-                      )}
-                    </td>
-                    <td style={{ color: item?.onLeave && "#d92d20" }}>
-                      {item.remarks || "-"}
-                    </td>
-                  </tr>
-                ))
+                          <CheckInVerification item={item} formatTime={formatTime} />
+                        )}
+                      </td>
+                      <td className={styles.nowrap}>
+                        {onLeave || (!breakOut && !breakIn) ? (
+                          <span className={styles.timeEmpty}>—</span>
+                        ) : (
+                          <span className={styles.breakRange}>
+                            <span>{breakOut ? formatTime(breakOut) : "--:--"}</span>
+                            <span className={styles.breakArrow}>→</span>
+                            <span>{breakIn ? formatTime(breakIn) : "--:--"}</span>
+                          </span>
+                        )}
+                      </td>
+                      <td className={styles.nowrap}>
+                        {onLeave ? (
+                          <span className={styles.timeEmpty}>—</span>
+                        ) : item.outTime ? (
+                          <span className={styles.timeOut}>
+                            {formatTime(item.outTime)}
+                          </span>
+                        ) : (
+                          <span className={styles.timeEmpty}>--:--</span>
+                        )}
+                      </td>
+                      <td className={styles.remarksCell}>
+                        {item.remarks || <span className={styles.timeEmpty}>—</span>}
+                      </td>
+                    </tr>
+                  );
+                })
               ) : (
                 <tr>
                   <td
-                    colSpan="9"
+                    colSpan="7"
                     className="text-center py-20 text-lg text-gray-500 font-semibold "
                     style={{ border: "none" }}
                   >
