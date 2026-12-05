@@ -863,10 +863,15 @@ export const getUserByIdApi = (id) => {
   return apiService.get(`/user/${id}`);
 };
 
-//get settings
+// get settings
 export const getSettingsApi = () => {
   return apiService.get(`/setting`);
 };
+
+export const getWebSettingsApi = () => {
+  return apiService.get(`/v1/website-settings`);
+};
+
 //delete settings
 export const deleteSettingsApi = (id) => {
   return apiService.delete(`/setting/${id}`);
@@ -880,6 +885,14 @@ export const updateSettingsApi = (id, payload) => {
 //add settings
 export const addSettingsApi = (payload) => {
   return apiService.post(`/setting/create`, payload);
+};
+
+export const addWebSettingsApi = (payload) => {
+  return apiService.post(`/v1/website-settings`, payload);
+};
+
+export const updateWebSettingsApi = (id, payload) => {
+  return apiService.put(`/v1/website-settings/${id}`, payload);
 };
 
 /* ---------------- Daily quotes ----------------

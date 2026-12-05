@@ -38,6 +38,69 @@
   font-size: 14px;
 }
 
+.tableHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid #e8edf4;
+}
+
+.tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #f1f4f9;
+}
+
+.tab {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: #53647d;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: #123d84;
+}
+
+.tabActive {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(18, 61, 132, 0.12);
+  color: #123d84;
+}
+
+.tab:focus-visible {
+  outline: 3px solid rgba(52, 120, 220, 0.25);
+  outline-offset: 2px;
+}
+
+.adminPlaceholder {
+  padding: 24px;
+}
+
+.adminPlaceholder h2 {
+  margin: 0;
+  color: #243b5b;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.adminPlaceholder p {
+  margin: 8px 0 0;
+  color: #73819a;
+  font-size: 13px;
+}
+
 .tableCard {
   overflow: hidden;
   border: 1px solid #e6eaf1;
@@ -116,6 +179,60 @@
   color: #667085;
 }
 
+.actionCell,
+.eventsTable th:last-child {
+  width: 140px;
+  text-align: right;
+}
+
+.statusSwitch {
+  position: relative;
+  display: inline-flex;
+  width: 42px;
+  height: 24px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #cfd6e1;
+  color: #fff;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.statusSwitchOn {
+  background: linear-gradient(to bottom, #144196, #0b2456);
+}
+
+.statusSwitch:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.statusSwitch:focus-visible {
+  outline: 3px solid rgba(52, 120, 220, 0.3);
+  outline-offset: 2px;
+}
+
+.switchThumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.statusSwitchOn .switchThumb {
+  transform: translateX(18px);
+}
+
 .primaryButton,
 .secondaryButton {
   display: inline-flex;
@@ -151,72 +268,6 @@
   background: #f7f9fc;
 }
 
-.editButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 10px;
-  border: 1px solid #d9e4f3;
-  border-radius: 7px;
-  background: #fff;
-  color: #123d84;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.editButton:hover {
-  background: #f3f7fd;
-}
-
-.editButton:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.editButton:disabled:hover {
-  background: #fff;
-}
-
-.rowActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.deleteButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 10px;
-  border: 1px solid #f1caca;
-  border-radius: 7px;
-  background: #fff;
-  color: #b93838;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.deleteButton:hover {
-  border-color: #e8adad;
-  background: #fff5f5;
-}
-
-.deleteButton:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.deleteButton:disabled:hover {
-  border-color: #f1caca;
-  background: #fff;
-}
-
 .emptyState {
   height: 150px;
   text-align: center;
@@ -248,11 +299,13 @@
 
 .form {
   display: grid;
+  min-width: 0;
   gap: 18px;
 }
 
 .field {
   display: grid;
+  min-width: 0;
   gap: 7px;
   color: #344861;
   font-size: 13px;
@@ -262,6 +315,8 @@
 .field input,
 .field select {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 42px;
   box-sizing: border-box;
   padding: 9px 12px;
@@ -302,44 +357,6 @@
   padding-top: 4px;
 }
 
-.deleteConfirmation > p {
-  margin: 0;
-  color: #53647d;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.deleteConfirmation .deleteEventName {
-  margin-top: 12px;
-  color: #243b5b;
-  font-weight: 600;
-}
-
-.confirmDeleteButton {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  justify-content: center;
-  padding: 0 16px;
-  border: 1px solid #c92a2a;
-  border-radius: 8px;
-  background: #d83c3c;
-  color: #fff;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.confirmDeleteButton:hover {
-  border-color: #b42323;
-  background: #c92a2a;
-}
-
-.editButton:focus-visible,
-.deleteButton:focus-visible,
-.confirmDeleteButton:focus-visible,
 .secondaryButton:focus-visible {
   outline: 3px solid rgba(52, 120, 220, 0.25);
   outline-offset: 2px;
@@ -362,9 +379,5 @@
   .eventsTable th,
   .eventsTable td {
     padding: 14px 12px;
-  }
-
-  .rowActions {
-    gap: 6px;
   }
 }

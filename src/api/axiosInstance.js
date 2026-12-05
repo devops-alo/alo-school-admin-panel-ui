@@ -6,6 +6,8 @@ const axiosInstance = axios.create({
     // baseURL:"https://alo-school-api-g6kt.onrender.com/api"
   // baseURL: 'https://dev.alosodt.com/api'
     // baseURL: 'https://zl3xj9q0-5000.inc1.devtunnels.ms/api'
+    // baseURL:"https://7kghx808-5000.inc1.devtunnels.ms/api"
+
   
 });
 
